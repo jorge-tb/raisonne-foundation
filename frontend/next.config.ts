@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Security advisories for the installed Next.js stop `next` commands with an upgrade notice.
     agentUpgrade: "security",
+    // One build worker: each worker loads the chain snapshot, and two at once share one RPC rate limit
+    // (see pacedFetch in lib/chain.ts).
+    cpus: 1,
   },
   // Sections were renamed for visitors (Galleries → Acquisitions, Proposals → Governance, Artworks →
   // Collection); old links keep working. The URL fragment (#proposal-id) survives the redirect.
