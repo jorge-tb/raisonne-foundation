@@ -8,10 +8,9 @@ import { ArtRegistry } from "@/generated/contracts";
 import { etherscanCode, etherscanTx, etherscanTxLogs, proposalTitle } from "@/lib/format";
 import { REISSUED_AS } from "@/lib/metadata";
 import { getSnapshot, ipfsGateway } from "@/lib/server/snapshot";
+import { REPOSITORY } from "@/lib/site";
 import { AcquisitionProof, type ProofWork } from "./AcquisitionProof";
 import { TreeRebuild } from "./TreeRebuild";
-
-const REPOSITORY = "https://github.com/jorge-tb/raisonne-foundation";
 
 export async function generateStaticParams() {
   const { galleries } = await getSnapshot();
