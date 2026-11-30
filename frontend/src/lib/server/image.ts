@@ -1,6 +1,6 @@
 import "server-only";
 import sharp from "sharp";
-import { fetchImmutable } from "../gallery";
+import { fetchImmutable } from "../galleryTree";
 
 // What the wall needs from each image: its proportions, and a colour taken from the painting for
 // the hover glow and caption tint.

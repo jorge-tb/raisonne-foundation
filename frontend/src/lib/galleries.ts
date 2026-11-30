@@ -1,7 +1,7 @@
 import type { Hex, PublicClient } from "viem";
 import { ArtRegistry } from "@/generated/contracts";
 import { eventsOf, type ScanResult } from "./chain";
-import { parseTreeCids } from "./gallery";
+import { parseTreeCids } from "./galleryTree";
 import type { Proposal } from "./proposals";
 
 export type Gallery = {

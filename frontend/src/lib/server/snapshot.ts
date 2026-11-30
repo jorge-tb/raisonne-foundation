@@ -8,7 +8,7 @@ import { getContractsState } from "../contracts";
 import { createClient, DEPLOYMENT_BLOCK, LOG_EMITTERS, scanLogs } from "../chain";
 import { discoverLogBlocks } from "../discovery";
 import { getGalleries } from "../galleries";
-import { DEFAULT_IPFS_GATEWAY, fetchGallery, parseTreeCids } from "../gallery";
+import { DEFAULT_IPFS_GATEWAY, fetchGallery, parseTreeCids } from "../galleryTree";
 import { fetchMetadata, REISSUED_AS, type MetadataFetch } from "../metadata";
 import { getProposals, type ProposalState } from "../proposals";
 import { verifyAction } from "../verify";

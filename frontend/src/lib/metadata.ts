@@ -1,4 +1,4 @@
-import { DEFAULT_IPFS_GATEWAY, fetchImmutable } from "./gallery";
+import { DEFAULT_IPFS_GATEWAY, fetchImmutable } from "./galleryTree";
 
 export type Artwork = {
   name: string;

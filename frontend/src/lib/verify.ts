@@ -1,6 +1,6 @@
 import type { Hex } from "viem";
 import type { ActionKind, ContractName } from "./actions";
-import { computeRoot, fetchGallery, parseTreeCids } from "./gallery";
+import { computeRoot, fetchGallery, parseTreeCids } from "./galleryTree";
 
 export type Verification =
   | { status: "match"; root: Hex; cid: string; leaves: number }

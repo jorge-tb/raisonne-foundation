@@ -14,7 +14,7 @@ import {
 } from "viem";
 import { sepolia } from "viem/chains";
 import { ADDRESSES, CHAIN_ID } from "@/generated/contracts";
-import { DEFAULT_IPFS_GATEWAY } from "../gallery";
+import { DEFAULT_IPFS_GATEWAY } from "../galleryTree";
 
 // Checks that run in the viewer's browser, against an RPC the viewer can choose, so that
 // nothing our server sends has to be trusted. Current-state eth_calls only (no logs), so a

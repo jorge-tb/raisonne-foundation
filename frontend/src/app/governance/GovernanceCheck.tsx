@@ -15,7 +15,7 @@ import {
   decodeGalleryAction,
   type Check,
 } from "@/lib/browser/checks";
-import { computeRoot, fetchGallery, parseTreeCids } from "@/lib/gallery";
+import { computeRoot, fetchGallery, parseTreeCids } from "@/lib/galleryTree";
 
 // Display-ready strings only: ids and values as decimal strings.
 export type CheckedProposal = { id: string; title: string; targets: string[]; values: string[]; calldatas: string[]; description: string };
