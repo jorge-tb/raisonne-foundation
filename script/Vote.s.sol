@@ -31,8 +31,6 @@ contract Vote is Script {
         require(!d.governor.hasVoted(proposalId, msg.sender), "caller already voted");
 
         vmSafe.startBroadcast();
-        // Cast the vote.
-        // casting to 'uint8' is safe because support <= 2 is required above
         // forge-lint: disable-next-line(unsafe-typecast)
         d.governor.castVote(proposalId, uint8(support));
         vmSafe.stopBroadcast();
