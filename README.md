@@ -423,6 +423,26 @@ others would require securities compliance in most jurisdictions. Out of scope h
 
 ---
 
+## Repository layout
+
+```
+src/            the four contracts
+test/           unit/, integration/ and invariant/ suites, with their fixtures and helpers
+script/         one script per lifecycle step; libs/ holds the deployer and the JSON records
+lib/            dependencies as git submodules: OpenZeppelin, Murky, forge-std
+
+galleries/      the curator's input: each acquisition's (tokenId, cid) list
+deployments/    contract addresses per chain, written by Deploy, read by every script
+proposals/      each proposal's full contents per chain, written when it is proposed,
+                read back to queue and execute it
+broadcast/      Foundry's record of every transaction sent (local and dry runs are ignored)
+
+frontend/       the website, a Next.js app that reads the chain (see frontend/README.md)
+.github/        CI: contracts (format, build, tests) and website (bindings, typecheck, lint)
+```
+
+---
+
 ## Build and test
 
 ```
