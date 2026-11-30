@@ -314,6 +314,16 @@ main {
   border-top: 1px solid var(--rule);
   padding-top: 1rem;
   padding-bottom: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.site-footer-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
 }
 
 h1,
@@ -4582,5 +4592,262 @@ details.acq-more[open] > summary {
 @media (prefers-reduced-motion: reduce) {
   .gov-check.is-run .gov-check-mark::after {
     animation: none;
+  }
+}
+
+/* About this project: the story on the left, a fact sheet with the author on the right (below it on phones). */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 19rem);
+  gap: 1rem 2.5rem;
+  align-items: start;
+}
+
+.about-story > section {
+  margin-top: 2rem;
+}
+
+.about-story h2 {
+  margin-top: 0;
+}
+
+.about-flow {
+  list-style: none;
+  margin: 0.75rem 0 0.5rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.about-flow li {
+  position: relative;
+  padding: 0 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.about-flow li + li {
+  padding-left: 1.4rem;
+}
+
+/* The arrow into each step after the first. */
+.about-flow li + li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1rem;
+  width: 0.85rem;
+  height: 2px;
+  background: var(--accent);
+}
+
+.about-flow li + li::after {
+  content: "";
+  position: absolute;
+  left: 0.6rem;
+  top: calc(1rem - 4px);
+  border: 5px solid transparent;
+  border-left-color: var(--accent);
+}
+
+.about-flow strong {
+  font-size: 0.95rem;
+}
+
+.about-flow li > span:last-child {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.about-step {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-bottom: 0.35rem;
+  border-radius: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.about-flow li:nth-child(1) .about-step {
+  background: var(--accent);
+  color: #fff;
+}
+
+.about-flow li:nth-child(2) .about-step {
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+
+.about-flow li:nth-child(3) .about-step {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.about-flow li:nth-child(4) .about-step {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* "Step 4 doesn't trust step 3": a dashed line, the path the browser takes back to the chain. */
+.about-back {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+}
+
+.about-back span {
+  flex: none;
+  width: 1.75rem;
+  border-top: 2px dashed var(--accent);
+}
+
+.about-reading {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.about-reading li {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: 0.15rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.about-reading li:last-child {
+  border-bottom: 0;
+}
+
+.about-reading a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.about-reading li > span {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.about-sheet {
+  position: sticky;
+  top: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 0.4rem 1.1rem 1.1rem;
+}
+
+.about-sheet dl {
+  margin: 0;
+}
+
+.about-sheet dt {
+  padding-top: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.about-sheet dd {
+  margin: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+.about-author {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15rem 0.85rem;
+  align-items: center;
+  padding-top: 1rem;
+}
+
+.about-initials {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--title);
+  font-style: italic;
+  font-size: 1.3rem;
+}
+
+.about-name {
+  font-weight: 700;
+}
+
+.about-role {
+  grid-column: 2;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.about-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+
+.about-links a {
+  text-decoration: none;
+}
+
+@media (max-width: 52rem) {
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-sheet {
+    position: static;
+  }
+}
+
+/* Phones: the steps stack, the arrows turn downwards. */
+@media (max-width: 40rem) {
+  .about-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-flow li,
+  .about-flow li + li {
+    padding: 0 0 1.1rem 3rem;
+  }
+
+  .about-step {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .about-flow li + li::before {
+    left: 1.05rem;
+    top: -1.1rem;
+    width: 2px;
+    height: 1.1rem;
+  }
+
+  .about-flow li + li::after {
+    left: calc(1.05rem - 4px);
+    top: -0.45rem;
+    border: 5px solid transparent;
+    border-top-color: var(--accent);
+  }
+
+  .about-reading li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

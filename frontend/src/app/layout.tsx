@@ -3,8 +3,10 @@ import { Hanken_Grotesk, JetBrains_Mono, Newsreader } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SiteNav, type NavStatus } from "@/components/SiteNav";
+import { External } from "@/components/ui";
 import { Wordmark } from "@/components/Wordmark";
 import { getSnapshot } from "@/lib/server/snapshot";
+import { AUTHOR, REPOSITORY } from "@/lib/site";
 import "./globals.css";
 
 // Three faces, three jobs: Hanken Grotesk for the interface, Newsreader italic only for artwork titles,
@@ -59,8 +61,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main>{children}</main>
+        {/* The fund on the left, who built it on the right. */}
         <footer className="site-footer muted small">
-          Raisonné Foundation, an on-chain art fund. <Link href="/contracts">Contracts</Link>
+          <span className="site-footer-group">
+            <span>Raisonné Foundation, an on-chain art fund.</span>
+            <Link href="/contracts">Contracts</Link>
+            <Link href="/about">About this project</Link>
+          </span>
+          <span className="site-footer-group">
+            <span>Built by {AUTHOR.name}</span>
+            <External href={REPOSITORY}>Source ↗</External>
+          </span>
         </footer>
       </body>
     </html>
