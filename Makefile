@@ -1,8 +1,10 @@
 RPC_URL ?= http://localhost:8545
+# Anvil's first default account: a publicly known key for local nodes only. Never use it on a real
+# network; for Sepolia, pass your own key (or use `forge script --account`).
 DEPLOYER_KEY ?= 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
 
 .PHONY: help build test test-unit test-integration test-invariant fmt lint \
-        anvil deploy demo clean
+        anvil deploy demo clean web web-build gen-contracts verify
 
 help:
 	@echo "Raisonné Foundation"
@@ -19,6 +21,11 @@ help:
 	@echo "  make deploy             deploy the system to \$$RPC_URL"
 	@echo "  make demo               deploy and run the full lifecycle locally"
 	@echo "  make clean              remove build artifacts"
+	@echo
+	@echo "  make web                run the website locally"
+	@echo "  make web-build          build the website for production"
+	@echo "  make gen-contracts      regenerate the website's contract bindings"
+	@echo "  make verify             re-check every proposal from the command line"
 
 build:
 	forge build
@@ -59,3 +66,16 @@ demo:
 
 clean:
 	forge clean
+
+# The website (frontend/): run `npm ci` there once first.
+web:
+	cd frontend && npm run dev
+
+web-build:
+	cd frontend && npm run build
+
+gen-contracts:
+	cd frontend && npm run gen:contracts
+
+verify:
+	cd frontend && npm run verify

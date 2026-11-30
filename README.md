@@ -474,6 +474,11 @@ make anvil              start a local node
 make deploy             deploy the system to $RPC_URL
 make demo               deploy and run the full lifecycle locally
 make clean              remove build artifacts
+
+make web                run the website locally
+make web-build          build the website for production
+make gen-contracts      regenerate the website's contract bindings
+make verify             re-check every proposal from the command line
 ```
 
 Compiler pinned to solc 0.8.37 in `foundry.toml`; sources declare `^0.8.36`, so the pin
