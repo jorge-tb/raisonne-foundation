@@ -216,6 +216,17 @@ async function load() {
   };
 }
 
+// Callers that miss the cache at the same moment (a page's prerender and render, the routes of a
+// build) share one load: concurrent loads trip the RPC's rate limit, and its backoff then holds the
+// snapshot past Next's prerender time limit.
+let inflight: ReturnType<typeof load> | null = null;
+function loadOnce() {
+  inflight ??= load().finally(() => {
+    inflight = null;
+  });
+  return inflight;
+}
+
 // One cached chain read shared by every page. Regenerated in the background at most once a
 // minute, whatever the traffic; a stale copy may be served for up to a day if the RPC is down.
 // `stale` (how long a browser reuses it while moving inside the site) is 5 minutes: Next keeps entries
@@ -226,7 +237,7 @@ export async function getSnapshot() {
   "use cache";
   cacheLife({ stale: 300, revalidate: 60, expire: 86400 });
   try {
-    return await load();
+    return await loadOnce();
   } catch (error) {
     console.error("[snapshot]", redact(error));
     throw new Error("Chain data is unavailable right now.");
