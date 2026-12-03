@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Hex } from "viem";
-import { computeRoot, parseGallery } from "@/lib/gallery";
+import { computeRoot, parseGallery } from "@/lib/galleryTree";
 
 type Outcome = { ok: true; leaves: number; root: Hex } | { ok: false; error: string };
 

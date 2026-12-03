@@ -16,7 +16,7 @@ import {
   checkTokenUri,
   type Check,
 } from "@/lib/browser/checks";
-import { fetchGallery, type GalleryFetch } from "@/lib/gallery";
+import { fetchGallery, type GalleryFetch } from "@/lib/galleryTree";
 import { leafHash, murkyProof, murkyRoot, verifyProof } from "@/lib/merkle";
 
 // One work of the tree, as the server knows it (name and image from its metadata).
