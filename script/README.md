@@ -21,7 +21,9 @@ script/
   Subscribe.s.sol        subscribe to the founding round and self-delegate
   Finalize.s.sol         forward the raised ETH to the treasury
   ProposeGallery.s.sol   submit an acquisition proposal
-  Vote.s.sol             cast one vote
+  ProposePay.s.sol       submit a proposal for a treasury payment
+  ProposeSell.s.sol      submit a proposal to sell an artwork the treasury holds
+  Vote.s.sol             cast one vote: For, Against or Abstain
   Queue.s.sol            schedule a succeeded proposal on the timelock
   Execute.s.sol          execute a queued proposal
   Mint.s.sol             mint one approved artwork against a Merkle proof
@@ -150,7 +152,7 @@ is sent:
 forge script script/Deploy.s.sol --rpc-url sepolia --broadcast \
   --account <name> --skip-simulation --slow
 
-PROPOSAL_ID=<id> forge script script/Vote.s.sol --rpc-url sepolia --broadcast \
+PROPOSAL_ID=<id> VOTE_SUPPORT=1 forge script script/Vote.s.sol --rpc-url sepolia --broadcast \
   --account <name> --skip-simulation
 ```
 
@@ -173,14 +175,33 @@ forge script script/Finalize.s.sol --rpc-url $RPC_URL --broadcast --private-key 
 ### Governance
 
 ```
-forge script script/ProposeGallery.s.sol ...          # logs PROPOSAL_ID=<id>
+forge script script/ProposeGallery.s.sol ...                         # logs PROPOSAL_ID=<id>
 # wait out votingDelay
-PROPOSAL_ID=<id> forge script script/Vote.s.sol ...   # once per voter
+PROPOSAL_ID=<id> VOTE_SUPPORT=<0|1|2> forge script script/Vote.s.sol ...   # once per voter
 # wait out votingPeriod
 PROPOSAL_ID=<id> forge script script/Queue.s.sol ...
 # wait out the timelock's minDelay
 PROPOSAL_ID=<id> forge script script/Execute.s.sol ...
 ```
+
+`VOTE_SUPPORT` is `0` Against, `1` For or `2` Abstain. `Vote` reads the voter's
+weight at the proposal's snapshot and checks afterwards that exactly that weight
+was added to the chosen side of the tally.
+
+`ProposeGallery` is one of three proposal scripts. The other two go through the
+same vote, queue and execute steps, since `Queue` and `Execute` read any proposal
+from its record under `proposals/`:
+
+```
+PAY_RECEIVER=<address> PAY_AMOUNT=<wei> PAY_REASON="<reason>" PAY_DESCRIPTION="<description>"   forge script script/ProposePay.s.sol ...             # logs PROPOSAL_ID=<id>
+
+SELL_RECEIVER=<address> SELL_ARTWORKID=<token id> SELL_DESCRIPTION="<description>"   forge script script/ProposeSell.s.sol ...            # logs PROPOSAL_ID=<id>
+```
+
+`ProposePay` proposes a treasury `pay` and rejects an amount larger than the
+treasury's current balance. `ProposeSell` proposes a treasury `sell` and rejects
+an artwork the treasury does not hold. As with galleries, a proposal reusing a
+description with the same action reproduces an existing id and reverts.
 
 On Anvil, the waits are:
 
@@ -285,8 +306,17 @@ git-ignored. For a local run, `cp .env.demo .env` is enough.
 | `GALLERY_FILENAME` | Gallery file under `galleries/`, without `.json` (`ProposeGallery`, `Mint`, `demo.sh`) |
 | `GALLERY_DESCRIPTION` | Proposal description (`ProposeGallery`) |
 
-Per-invocation variables — `CONTRIBUTION_WEI`, `PROPOSAL_ID`, `ARTWORK_INDEX` —
-are passed on the command line, as in the examples above.
+Per-invocation variables are passed on the command line, as in the examples
+above:
+
+| Variable | Meaning |
+|---|---|
+| `CONTRIBUTION_WEI` | The caller's agreed contribution, in wei (`Subscribe`) |
+| `PROPOSAL_ID` | The id a proposal script logged (`Vote`, `Queue`, `Execute`) |
+| `VOTE_SUPPORT` | `0` Against, `1` For, `2` Abstain (`Vote`) |
+| `ARTWORK_INDEX` | Zero-based position in the gallery file (`Mint`) |
+| `PAY_RECEIVER`, `PAY_AMOUNT`, `PAY_REASON`, `PAY_DESCRIPTION` | Payee, amount in wei, reason passed to `pay`, proposal description (`ProposePay`) |
+| `SELL_RECEIVER`, `SELL_ARTWORKID`, `SELL_DESCRIPTION` | Buyer, token id, proposal description (`ProposeSell`) |
 
 Contributions are in wei throughout. Whole ether could not express the Sepolia
 round's 0.0075 and 0.0175 ETH, and a single unit means `Deploy` and `Subscribe`
@@ -309,9 +339,10 @@ run `Deploy` directly in that case.
 
 These scripts drive a demonstration, not a production acquisition:
 
-- **No payment leg.** The proposal approves the root only; the README's
-  acquisition lifecycle pairs it with a treasury `pay` to the seller.
-- **`Vote` always votes For.** There is no way yet to vote Against or Abstain.
+- **The payment is a separate proposal.** `ProposeGallery` approves the root
+  only. The README's acquisition lifecycle pairs it with a treasury `pay` to
+  the seller, which here is a second proposal made with `ProposePay`, voted and
+  executed on its own.
 - **Resubmission needs a new description.** A proposal id is derived from the
   targets, values, calldatas and description hash, so proposing the same
   gallery with the same `GALLERY_DESCRIPTION` reproduces an existing id and
