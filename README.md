@@ -485,10 +485,10 @@ Deployment and interaction scripts live in `script/` — see *Deploy and interac
 ## Deploy and interact
 
 `script/` deploys the system and drives it through its lifecycle one transaction per
-script: `Deploy`, `Subscribe`, `Finalize`, `ProposeGallery`, `Vote`, `Queue`, `Execute`,
-`Mint`. Scripts hand state to each other through JSON records under `deployments/` and
-`proposals/`, keyed by chain id, and validate on-chain state before and after every
-broadcast.
+script: `Deploy`, `Subscribe`, `Finalize`, `ProposeGallery`, `ProposePay`, `ProposeSell`,
+`Vote`, `Queue`, `Execute`, `Mint`. Scripts hand state to each other through JSON records
+under `deployments/` and `proposals/`, keyed by chain id, and validate on-chain state
+before and after every broadcast.
 
 The whole path — deploy, fill the round, approve a gallery through governance, mint into
 the treasury — has been run end to end against a local Anvil node and on Sepolia. The
