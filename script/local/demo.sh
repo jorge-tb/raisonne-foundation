@@ -125,7 +125,7 @@ advance $((VOTING_DELAY + 1))
 echo "==> Casting votes"
 for i in "${!KEYS[@]}"; do
   echo "  stakeholder ${i} votes for"
-  PROPOSAL_ID="$PROPOSAL_ID" run_quiet script/Vote.s.sol --private-key "${KEYS[$i]}"
+  PROPOSAL_ID="$PROPOSAL_ID" VOTE_SUPPORT=1 run_quiet script/Vote.s.sol --private-key "${KEYS[$i]}"
 done
 
 echo "==> Waiting out the voting period"
