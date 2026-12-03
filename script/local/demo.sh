@@ -14,23 +14,25 @@
 #   make deploy
 #   make demo
 #
-# Requires .env to define STAKEHOLDERS_KEYS, CONTRIBUTIONS_WEI and GALLERY_FILENAME.
+# Reads STAKEHOLDERS_KEYS, CONTRIBUTIONS_WEI and GALLERY_FILENAME from ENV_FILE, which
+# defaults to .env.demo (Anvil's default accounts).
 # ProposeGallery.s.sol must log a line of the form PROPOSAL_ID=<id>.
 
 set -euo pipefail
 
 RPC_URL="${RPC_URL:-http://localhost:8545}"
 CHAIN_ID="${CHAIN_ID:-31337}"
+ENV_FILE="${ENV_FILE:-.env.demo}"
 
 cd "$(dirname "$0")/../.."
 
 # --- preconditions ----------------------------------------------------------
 
-[[ -f .env ]] || { echo "error: .env not found" >&2; exit 1; }
+[[ -f "$ENV_FILE" ]] || { echo "error: ${ENV_FILE} not found" >&2; exit 1; }
 
 set -a
-# shellcheck disable=SC1091
-source .env
+# shellcheck disable=SC1090
+source "$ENV_FILE"
 set +a
 
 [[ -f "deployments/${CHAIN_ID}.json" ]] || {

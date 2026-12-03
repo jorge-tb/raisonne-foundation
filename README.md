@@ -494,6 +494,10 @@ The whole path — deploy, fill the round, approve a gallery through governance,
 the treasury — has been run end to end against a local Anvil node and on Sepolia. The
 Sepolia run is recorded in [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
 
+To run it locally from a fresh clone, start `make anvil` in one terminal, then
+`make deploy` and `make demo` in another. Both read the committed `.env.demo`, which
+uses Anvil's default accounts, so there is nothing to configure.
+
 Environment variables, units, the deployment sequence, and a step-by-step Anvil
 walkthrough are in [`script/README.md`](script/README.md).
 
