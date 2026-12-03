@@ -207,31 +207,31 @@ that entry, and the owner is the treasury proxy.
 
 ```
 make anvil        # in another terminal
-make deploy
 make demo
 ```
 
-`script/local/demo.sh` runs everything after deployment against Anvil —
+`script/local/demo.sh` runs the whole lifecycle against Anvil — deployment,
 subscription, finalization, proposal, voting, queueing, execution and minting
-every artwork in the gallery — skipping the governance delays. It aborts if
-`deployments/31337.json` is missing, so `make deploy` has to come first.
+every artwork in the gallery — skipping the governance delays. It deploys first
+and reads the fresh addresses from `deployments/31337.json`, so a record left
+over from an earlier Anvil session is never used.
 
 Both targets read [`.env.demo`](../.env.demo), which is committed and works as
 is with Anvil's default accounts, so a fresh clone needs no setup. To use other
 values, pass your own file: `make deploy ENV_FILE=.env`.
 
 ```
-make deploy │ make demo
-            │
-  Deploy ───┼─► Subscribe (each stakeholder) ─► Finalize
-            │                                     │
-            │   ┌─────────────────────────────────┘
-            │   ▼
-            │   ProposeGallery ─► [voting delay] ─► Vote (each stakeholder)
-            │                                         │
-            │   ┌─────────────────────────────────────┘
-            │   ▼
-            │   [voting period] ─► Queue ─► [timelock delay] ─► Execute ─► Mint (each artwork)
+make demo
+
+  Deploy ─► Subscribe (each stakeholder) ─► Finalize
+                                              │
+    ┌─────────────────────────────────────────┘
+    ▼
+    ProposeGallery ─► [voting delay] ─► Vote (each stakeholder)
+                                          │
+    ┌─────────────────────────────────────┘
+    ▼
+    [voting period] ─► Queue ─► [timelock delay] ─► Execute ─► Mint (each artwork)
 ```
 
 Bracketed steps are time that has to pass on-chain. On a live network that is
@@ -255,7 +255,7 @@ balance.
 
 It requires `jq`.
 
-To start over, restart Anvil and run `make deploy` again. The old
+To start over, restart Anvil and run `make demo` again. The old
 `deployments/31337.json` is overwritten; stale files under `proposals/31337/`
 can be deleted.
 

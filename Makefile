@@ -17,7 +17,7 @@ help:
 	@echo
 	@echo "  make anvil              start a local node"
 	@echo "  make deploy             deploy the system to \$$RPC_URL"
-	@echo "  make demo               run the full lifecycle locally"
+	@echo "  make demo               deploy and run the full lifecycle locally"
 	@echo "  make clean              remove build artifacts"
 
 build:

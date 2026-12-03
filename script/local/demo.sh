@@ -11,8 +11,10 @@
 #
 # Usage:
 #   make anvil     # in another terminal
-#   make deploy
 #   make demo
+#
+# The demo deploys a fresh system first and reads its addresses from
+# deployments/<CHAIN_ID>.json, so it never runs against a stale record.
 #
 # Reads STAKEHOLDERS_KEYS, CONTRIBUTIONS_WEI and GALLERY_FILENAME from ENV_FILE, which
 # defaults to .env.demo (Anvil's default accounts).
@@ -34,11 +36,6 @@ set -a
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 set +a
-
-[[ -f "deployments/${CHAIN_ID}.json" ]] || {
-  echo "error: no deployment for chain ${CHAIN_ID} — run 'make deploy' first" >&2
-  exit 1
-}
 
 IFS=',' read -ra KEYS <<< "$STAKEHOLDERS_KEYS"
 IFS=',' read -ra AMOUNTS <<< "$CONTRIBUTIONS_WEI"
@@ -82,6 +79,11 @@ advance() {
 deployed() {
   jq -r ".$1" "deployments/${CHAIN_ID}.json"
 }
+
+# --- deployment -------------------------------------------------------------
+
+echo "==> Deploying the system"
+run_quiet script/Deploy.s.sol --private-key "$DEPLOYER_KEY"
 
 GOVERNOR=$(deployed governor)
 TIMELOCK=$(deployed timelock)
