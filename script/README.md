@@ -105,8 +105,9 @@ make anvil        # in another terminal
 make deploy
 ```
 
-`make deploy` targets `$RPC_URL` (default `http://localhost:8545`) and signs
-with `$DEPLOYER_KEY` (default: Anvil's first account).
+`make deploy` targets `$RPC_URL` (default `http://localhost:8545`), signs
+with `$DEPLOYER_KEY` (default: Anvil's first account), and reads the deployment
+settings from `$ENV_FILE` (default: [`.env.demo`](../.env.demo)).
 
 `Deploy` runs `libs/RaisonneDeployer.sol`, which deploys and wires the system in
 this order:
@@ -206,27 +207,31 @@ that entry, and the owner is the treasury proxy.
 
 ```
 make anvil        # in another terminal
-make deploy
 make demo
 ```
 
-`script/local/demo.sh` runs everything after deployment against Anvil —
+`script/local/demo.sh` runs the whole lifecycle against Anvil — deployment,
 subscription, finalization, proposal, voting, queueing, execution and minting
-every artwork in the gallery — skipping the governance delays. It aborts if
-`deployments/31337.json` is missing, so `make deploy` has to come first.
+every artwork in the gallery — skipping the governance delays. It deploys first
+and reads the fresh addresses from `deployments/31337.json`, so a record left
+over from an earlier Anvil session is never used.
+
+Both targets read [`.env.demo`](../.env.demo), which is committed and works as
+is with Anvil's default accounts, so a fresh clone needs no setup. To use other
+values, pass your own file: `make deploy ENV_FILE=.env`.
 
 ```
-make deploy │ make demo
-            │
-  Deploy ───┼─► Subscribe (each stakeholder) ─► Finalize
-            │                                     │
-            │   ┌─────────────────────────────────┘
-            │   ▼
-            │   ProposeGallery ─► [voting delay] ─► Vote (each stakeholder)
-            │                                         │
-            │   ┌─────────────────────────────────────┘
-            │   ▼
-            │   [voting period] ─► Queue ─► [timelock delay] ─► Execute ─► Mint (each artwork)
+make demo
+
+  Deploy ─► Subscribe (each stakeholder) ─► Finalize
+                                              │
+    ┌─────────────────────────────────────────┘
+    ▼
+    ProposeGallery ─► [voting delay] ─► Vote (each stakeholder)
+                                          │
+    ┌─────────────────────────────────────┘
+    ▼
+    [voting period] ─► Queue ─► [timelock delay] ─► Execute ─► Mint (each artwork)
 ```
 
 Bracketed steps are time that has to pass on-chain. On a live network that is
@@ -243,14 +248,14 @@ that reverts. Driving each stage as a separate `forge script` process is the
 simplest arrangement where each batch lands before the next jump.
 
 The script reads `STAKEHOLDERS_KEYS`, `CONTRIBUTIONS_WEI` and `GALLERY_FILENAME`
-from `.env`, uses the first key as the proposer, discovers the proposal id from
+from `ENV_FILE`, uses the first key as the proposer, discovers the proposal id from
 `ProposeGallery`'s logged `PROPOSAL_ID=` line, mints every entry in the gallery
 file, and finishes by reporting how many artworks the treasury holds and its ETH
 balance.
 
 It requires `jq`.
 
-To start over, restart Anvil and run `make deploy` again. The old
+To start over, restart Anvil and run `make demo` again. The old
 `deployments/31337.json` is overwritten; stale files under `proposals/31337/`
 can be deleted.
 
@@ -258,23 +263,13 @@ can be deleted.
 
 ## Environment
 
-Create a `.env` at the repository root. It is git-ignored; `forge script` loads
-it automatically and `demo.sh` sources it. For a local run, Anvil's published
-default accounts are enough:
+[`.env.demo`](../.env.demo) holds a working set of values for Anvil, using its
+published default accounts. `make deploy` and `make demo` read it unless you
+pass `ENV_FILE=<file>`.
 
-```
-MIN_DELAY=86400
-ROUND_DEADLINE_OFFSET=604800
-STAKEHOLDERS=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266,0x70997970C51812dc3A010C7d01b50e0d17dc79C8
-STAKEHOLDERS_KEYS=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80,0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
-CONTRIBUTIONS_WEI=60000000000000000000,40000000000000000000
-VOTING_DELAY=86400
-VOTING_PERIOD=259200
-PROPOSAL_THRESHOLD=0
-QUORUM_NUMERATOR=40
-GALLERY_FILENAME=gallery-001
-GALLERY_DESCRIPTION="Acquisition 001 - local run"
-```
+To run a script with `forge script` directly, put the values in a `.env` at the
+repository root instead: `forge script` loads that file automatically, and it is
+git-ignored. For a local run, `cp .env.demo .env` is enough.
 
 | Variable | Meaning |
 |---|---|

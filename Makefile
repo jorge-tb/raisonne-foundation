@@ -17,7 +17,7 @@ help:
 	@echo
 	@echo "  make anvil              start a local node"
 	@echo "  make deploy             deploy the system to \$$RPC_URL"
-	@echo "  make demo               run the full lifecycle locally"
+	@echo "  make demo               deploy and run the full lifecycle locally"
 	@echo "  make clean              remove build artifacts"
 
 build:
@@ -44,14 +44,18 @@ lint:
 anvil:
 	anvil
 
+# Settings for deploy and demo. .env.demo holds working values for Anvil.
+ENV_FILE ?= .env.demo
+
 deploy:
+	set -a && . ./$(ENV_FILE) && set +a && \
 	forge script script/Deploy.s.sol \
 		--rpc-url $(RPC_URL) \
 		--broadcast \
 		--private-key $(DEPLOYER_KEY)
 
 demo:
-	./script/local/demo.sh
+	ENV_FILE=$(ENV_FILE) ./script/local/demo.sh
 
 clean:
 	forge clean

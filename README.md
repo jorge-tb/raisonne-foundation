@@ -452,7 +452,7 @@ make lint               check formatting without writing
 
 make anvil              start a local node
 make deploy             deploy the system to $RPC_URL
-make demo               run the full lifecycle locally
+make demo               deploy and run the full lifecycle locally
 make clean              remove build artifacts
 ```
 
@@ -493,6 +493,11 @@ broadcast.
 The whole path — deploy, fill the round, approve a gallery through governance, mint into
 the treasury — has been run end to end against a local Anvil node and on Sepolia. The
 Sepolia run is recorded in [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
+
+To run it locally from a fresh clone, start `make anvil` in one terminal, then
+`make demo` in another; it deploys the system before running the lifecycle. It reads
+the committed `.env.demo`, which uses Anvil's default accounts, so there is nothing to
+configure.
 
 Environment variables, units, the deployment sequence, and a step-by-step Anvil
 walkthrough are in [`script/README.md`](script/README.md).

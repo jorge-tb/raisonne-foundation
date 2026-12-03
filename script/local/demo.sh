@@ -11,32 +11,31 @@
 #
 # Usage:
 #   make anvil     # in another terminal
-#   make deploy
 #   make demo
 #
-# Requires .env to define STAKEHOLDERS_KEYS, CONTRIBUTIONS_WEI and GALLERY_FILENAME.
+# The demo deploys a fresh system first and reads its addresses from
+# deployments/<CHAIN_ID>.json, so it never runs against a stale record.
+#
+# Reads STAKEHOLDERS_KEYS, CONTRIBUTIONS_WEI and GALLERY_FILENAME from ENV_FILE, which
+# defaults to .env.demo (Anvil's default accounts).
 # ProposeGallery.s.sol must log a line of the form PROPOSAL_ID=<id>.
 
 set -euo pipefail
 
 RPC_URL="${RPC_URL:-http://localhost:8545}"
 CHAIN_ID="${CHAIN_ID:-31337}"
+ENV_FILE="${ENV_FILE:-.env.demo}"
 
 cd "$(dirname "$0")/../.."
 
 # --- preconditions ----------------------------------------------------------
 
-[[ -f .env ]] || { echo "error: .env not found" >&2; exit 1; }
+[[ -f "$ENV_FILE" ]] || { echo "error: ${ENV_FILE} not found" >&2; exit 1; }
 
 set -a
-# shellcheck disable=SC1091
-source .env
+# shellcheck disable=SC1090
+source "$ENV_FILE"
 set +a
-
-[[ -f "deployments/${CHAIN_ID}.json" ]] || {
-  echo "error: no deployment for chain ${CHAIN_ID} — run 'make deploy' first" >&2
-  exit 1
-}
 
 IFS=',' read -ra KEYS <<< "$STAKEHOLDERS_KEYS"
 IFS=',' read -ra AMOUNTS <<< "$CONTRIBUTIONS_WEI"
@@ -81,6 +80,11 @@ deployed() {
   jq -r ".$1" "deployments/${CHAIN_ID}.json"
 }
 
+# --- deployment -------------------------------------------------------------
+
+echo "==> Deploying the system"
+run_quiet script/Deploy.s.sol --private-key "$DEPLOYER_KEY"
+
 GOVERNOR=$(deployed governor)
 TIMELOCK=$(deployed timelock)
 REGISTRY=$(deployed registry)
@@ -121,7 +125,7 @@ advance $((VOTING_DELAY + 1))
 echo "==> Casting votes"
 for i in "${!KEYS[@]}"; do
   echo "  stakeholder ${i} votes for"
-  PROPOSAL_ID="$PROPOSAL_ID" run_quiet script/Vote.s.sol --private-key "${KEYS[$i]}"
+  PROPOSAL_ID="$PROPOSAL_ID" VOTE_SUPPORT=1 run_quiet script/Vote.s.sol --private-key "${KEYS[$i]}"
 done
 
 echo "==> Waiting out the voting period"
